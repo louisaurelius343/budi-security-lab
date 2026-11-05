@@ -1,0 +1,11 @@
+﻿{
+  "juice-shop":  { "url": "http://127.0.0.1:3001", "host": "127.0.0.1", "ports": "3001", "types": ["nmap", "nuclei", "zap"] },
+  "ruang-seduh": { "url": "http://127.0.0.1:3000", "host": "127.0.0.1", "ports": "3000", "types": ["nmap", "nuclei", "zap"] },
+  "scanme":      { "host": "scanme.nmap.org", "types": ["nmap"] },
+  "contoh-berizin": {
+    "url": "https://CONTOH.com", "host": "CONTOH.com", "types": ["zap"],
+    "expires": "2026-12-31",
+    "izin": "WAJIB: izin tertulis dari pemilik. Catat scope, tanggal, dan sumber izin di sini."
+  }
+}
+

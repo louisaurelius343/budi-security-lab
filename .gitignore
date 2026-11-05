@@ -1,0 +1,9 @@
+﻿reports/
+audit.log
+targets.json
+nuclei-templates/
+*.html
+*.json
+!targets.example.json
+!*.example.json
+

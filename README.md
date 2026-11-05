@@ -1,0 +1,80 @@
+﻿# Budi Security Lab
+
+AI agent (Budi / OpenClaw) di WhatsApp yang menjalankan **scan keamanan defensif** terhadap target latihan yang diizinkan, lalu mengirim ringkasan berbahasa Indonesia.
+
+> ⚠️ **Hanya untuk target milik sendiri atau yang memberi izin tertulis.** Memindai sistem tanpa izin pemiliknya melanggar hukum (di Indonesia: UU ITE). Proyek ini dirancang untuk mencegah hal itu, bukan memfasilitasinya.
+
+## Prinsip: pengaman di kode, bukan di prompt
+
+Proyek ini lahir dari **insiden nyata**: seorang anggota grup WhatsApp pernah menyuruh Budi memasang MongoDB, dan Budi menjalankannya. Pelajarannya: **instruksi di prompt bisa ditembus; pengaman harus ditegakkan oleh kode.**
+
+Pendekatan ini terinspirasi dokumentasi [dsh-superagent](https://github.com/deepseek-ai/dsh-superagent-prototype): *"The host enforces allowed lists; messages cannot change those permissions."*
+
+```mermaid
+flowchart TD
+    W[Louis via WhatsApp<br/>chat pribadi saja] --> B[Budi / OpenClaw<br/>skill security-scan]
+    B --> S{scan.ps1<br/>GERBANG}
+    S -->|target tak terdaftar| X[DITOLAK + dicatat]
+    S -->|jenis scan tak diizinkan| X
+    S -->|izin kedaluwarsa| X
+    S -->|input mengandung karakter aneh| X
+    S -->|lolos| R[Jalankan alat<br/>profil terkunci]
+    R --> N[nmap / nuclei / ZAP baseline]
+    N --> O[Laporan + audit.log]
+    O --> B
+    B -->|ringkasan Indonesia| W
+```
+
+## Lapisan pengaman
+
+| Lapisan | Mekanisme |
+|---|---|
+| Target | Hanya nama dari `targets.json`; alamat bebas ditolak |
+| Jenis scan | Dikunci per target (mis. `scanme` hanya `nmap`) |
+| Opsi alat | Ditetapkan di dalam `scan.ps1`, tak bisa diubah via chat |
+| Injeksi perintah | `ValidatePattern` menolak karakter seperti `;` sebelum eksekusi |
+| Izin kedaluwarsa | Field `expires` per target |
+| Jejak audit | Setiap percobaan (termasuk yang ditolak) masuk `audit.log` |
+| Akses grup | `exec` & `fs` dilarang di grup; scan hanya via chat pribadi |
+| Pembersihan | Sisa proses ZAP (Java, Firefox headless) dimatikan otomatis |
+
+## Alat
+
+| Alat | Peran | Beban |
+|---|---|---|
+| **Nmap** | Port & deteksi layanan | Ringan |
+| **Nuclei** | Cek cepat kerentanan diketahui (template) | Ringan |
+| **ZAP baseline** | Scan web pasif (mengamati, tanpa serangan) | Sedang |
+
+ZAP *active scan* sengaja **tidak** disertakan untuk pemanggilan via WhatsApp — terlalu berat dan mengirim serangan nyata. Itu hanya dijalankan manual.
+
+## Target latihan
+
+- **Ruang Seduh** — aplikasi web milik sendiri
+- **OWASP Juice Shop** — aplikasi yang sengaja dibuat rentan untuk latihan
+- **scanme.nmap.org** — host latihan resmi dari pembuat Nmap
+- Target berizin — hanya dengan izin tertulis pemilik, dengan `expires`
+
+## Isi repo
+
+```
+security/scan.ps1              # gerbang: allowlist, validasi, audit, pembersihan
+security/targets.example.json  # contoh daftar target (isi asli di-gitignore)
+openclaw/skills/security-scan/ # skill Budi
+```
+
+`targets.json` asli, folder `reports/`, dan `audit.log` sengaja **tidak** di-commit (berisi target & temuan nyata).
+
+## Keterbatasan yang jujur
+
+- Budi berjalan di akun Windows yang sama dengan operator, jadi secara teknis masih bisa diminta mengedit script via chat pribadi. Pemisahan kuat butuh akun OS terpisah. Untuk tahap ini, pengamanannya adalah: hanya operator yang punya chat pribadi, aturan skill, dan `audit.log`.
+- Scanner otomatis menghasilkan false positive; hasil selalu perlu diverifikasi manusia.
+
+## Yang saya pelajari
+
+- Menegakkan otorisasi di kode, bukan di prompt (pelajaran dari insiden nyata)
+- Etika & hukum pentest: izin tertulis, scope, masa berlaku
+- Membedakan scan pasif vs aktif dan dampaknya
+- Membaca output Nmap/Nuclei/ZAP dan menerjemahkannya jadi laporan yang bisa ditindaklanjuti
+- Membersihkan proses latar belakang agar tak membebani sistem
+
