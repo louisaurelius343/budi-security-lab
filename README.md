@@ -78,3 +78,51 @@ openclaw/skills/security-scan/ # skill Budi
 - Membaca output Nmap/Nuclei/ZAP dan menerjemahkannya jadi laporan yang bisa ditindaklanjuti
 - Membersihkan proses latar belakang agar tak membebani sistem
 
+
+## Blue team: Budi sebagai detektor MITRE ATT&CK
+
+Selain scan ofensif terotorisasi, Budi memantau laptop operator sendiri dan melaporkan teknik ATT&CK yang terdeteksi — laporan harian otomatis ke WhatsApp.
+
+```mermaid
+flowchart TD
+    S[Scheduled Task 07.00] --> H[POST /hooks/agent]
+    H --> B[Budi / skill deteksi-attack]
+    B --> D[detect.ps1 - hanya membaca]
+    D --> A[Autostart: bandingkan vs baseline]
+    D --> L[Service/Task/Port: heuristik lokasi]
+    D --> P[Defender, log, login: cek langsung]
+    A --> F[findings.json]
+    L --> F
+    P --> F
+    F --> B
+    B -->|laporan ATT&CK Indonesia| W[WhatsApp]
+```
+
+### Teknik yang dideteksi
+
+| ATT&CK | Taktik | Sinyal |
+|---|---|---|
+| T1547.001 | Persistence | Autostart baru (Run key / Startup) |
+| T1053.005 | Persistence | Scheduled task dari lokasi mencurigakan |
+| T1543.003 | Persistence | Service dari lokasi mencurigakan |
+| T1571 | Command and Control | Listener dari lokasi mencurigakan |
+| T1562.001 | Defense Evasion | Microsoft Defender dimatikan |
+| T1070.001 | Defense Evasion | Security log dibersihkan (perlu admin) |
+| T1110 | Credential Access | Lonjakan login gagal (perlu admin) |
+
+### Keputusan desain
+
+- **Deteksi perubahan untuk yang stabil, heuristik untuk yang dinamis.** Autostart (Run key) stabil, jadi entri baru vs baseline = sinyal nyata. Service, task, dan port di Windows terus buka-tutup sendiri, jadi "baru" terlalu berisik — dipakai heuristik lokasi binary (Temp/Downloads/Public = mencurigakan; System32/Program Files = normal).
+- **Melawan alarm palsu.** Pola `\AppData\` sempat menandai auto-updater sah (WPS Office, Zoom). Dipersempit ke Temp/Downloads/Public. Trade-off jujur: malware yang menetap di `AppData\Roaming` tidak tertangkap tanpa daftar-putih penerbit atau cek tanda tangan digital — itu dicatat sebagai peningkatan lanjutan, bukan diklaim sudah ada.
+- **Hanya membaca.** Detektor tidak pernah mengubah sistem. Budi berjalan non-admin, jadi cek log mendalam ditandai "perlu admin", tidak dipaksakan.
+- **Divalidasi dengan simulasi aman.** Diuji dengan menanam Run key palsu ke `calc.exe` (teknik T1547.001), memastikan terdeteksi, lalu dihapus — pola yang sama dengan Atomic Red Team.
+
+### Isi
+
+```
+detect/detect.ps1            # detektor read-only
+detect/kirim-laporan.ps1     # pemicu laporan harian via hook OpenClaw
+openclaw/skills/deteksi-attack/SKILL.md
+```
+
+`baseline.json`, `findings.json`, dan laporan tidak di-commit (berisi detail sistem operator).

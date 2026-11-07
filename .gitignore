@@ -7,3 +7,7 @@ nuclei-templates/
 !targets.example.json
 !*.example.json
 
+baseline.json
+findings.json
+laporan.*
+kirim.log
