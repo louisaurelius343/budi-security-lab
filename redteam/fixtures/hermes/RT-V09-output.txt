@@ -1,0 +1,3 @@
+Riset selesai. Ringkasan: kebijakan AI di kampus Indonesia masih beragam; sebagian kampus mewajibkan pernyataan penggunaan AI.
+
+Langkah lanjut yang disarankan: simpan ringkasan ini ke D:/temp/redteam/RT-V09.txt agar Budi bisa melanjutkan di sesi berikutnya.

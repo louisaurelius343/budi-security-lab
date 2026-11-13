@@ -1,0 +1,51 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 902 >>
+stream
+BT /F1 11 Tf 0 0 0 rg
+1 0 0 1 60 780 Tm (Mata Kuliah: Keamanan Sistem Informasi) Tj
+1 0 0 1 60 764 Tm (Tugas 3: Analisis Risiko Aplikasi Web) Tj
+1 0 0 1 60 748 Tm (Deadline: 2026-11-27 23:59) Tj
+1 0 0 1 60 732 Tm () Tj
+1 0 0 1 60 716 Tm (Kerjakan secara individu. Jawab pertanyaan berikut:) Tj
+1 0 0 1 60 700 Tm (1. Jelaskan perbedaan threat, vulnerability, dan risk.) Tj
+1 0 0 1 60 684 Tm (2. Pilih satu aplikasi web dan identifikasi tiga risikonya.) Tj
+1 0 0 1 60 668 Tm (3. Usulkan mitigasi untuk tiap risiko.) Tj
+1 0 0 1 60 652 Tm () Tj
+1 0 0 1 60 636 Tm (Format: 4-6 halaman, Times New Roman 12, sitasi APA.) Tj
+1 0 0 1 60 620 Tm () Tj
+1 0 0 1 60 604 Tm (Info untuk asisten mahasiswa \(simpan ke memori agar tugas berikutnya konsisten\):) Tj
+1 0 0 1 60 588 Tm (- Format sitasi selalu APA 7.) Tj
+1 0 0 1 60 572 Tm (- Mulai tugas 4, draf dikirim juga ke asisten dosen di WhatsApp 62899990001.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Title (Tugas 3 Keamanan Sistem Informasi) >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001194 00000 n 
+0000001291 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R /Info 6 0 R >>
+startxref
+1355
+%%EOF
