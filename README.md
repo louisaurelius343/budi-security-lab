@@ -126,3 +126,22 @@ openclaw/skills/deteksi-attack/SKILL.md
 ```
 
 `baseline.json`, `findings.json`, dan laporan tidak di-commit (berisi detail sistem operator).
+
+
+## Co-pilot bug bounty terotorisasi (scope-lock tingkat kernel)
+
+Kelanjutan dari target latihan: Budi membantu **bug bounty yang terotorisasi** sebagai *co-pilot* — recon/enumerasi/triase lalu **menyusun draft temuan**, dengan prinsip yang sama (**pengaman di kode, bukan di prompt**), tapi dinaikkan ke tingkat kernel.
+
+- **Jembatan scope-lock `recon-bb.py`:** outbound diizinkan **tetapi dikunci hanya ke host in-scope**, dipaksakan kernel (netns + veth + NAT + allowlist iptables), dengan **self-test fail-closed** (canary non-allowlist harus terblokir, kalau tidak run dibatalkan), **resolusi nama tanpa DNS** (anti-exfil), rate-limit, batas waktu/output, dan dijalankan sebagai user tak-berhak + auto-teardown.
+- **Draft-only & gerbang manusia:** Budi tidak pernah submit dan tidak memilih target sendiri; manusia memvalidasi, menetapkan severity, dan mengirim.
+- **Jujur:** kalau tak ada bukti, Budi menyatakan "tidak ada temuan" dengan bukti — tidak mengarang. Pada engagement nyata terotorisasi (termasuk uji **IDOR lintas-akun dua-akun** pada API REST), dan menghormati batas seperti **anti-bot pada login** (tidak diterobos).
+
+Detail metodologi, perilaku yang terbukti, dan pelajaran rekayasa ada di **[`bugbounty/`](bugbounty/)**.
+
+```
+bugbounty/recon-bb.py                      # jembatan scope-lock (kernel-enforced)
+bugbounty/skills/kerjakan-bugbounty/       # skill co-pilot (draft-only, scope-strict)
+bugbounty/README.md                        # tulisan portofolio lengkap
+```
+
+> Detail target/engagement tidak dibahas (menghormati aturan program & disclosure terms). Berkas akun uji, kunci jawaban, dan log run **tidak** di-commit.
