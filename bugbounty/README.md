@@ -14,6 +14,8 @@ Inti sistemnya adalah jembatan yang membalik model isolasi lab saya: alih-alih *
 
 - **Network namespace anak** (netns + veth + NAT) tempat agen dijalankan — terpisah dari host.
 - **Allowlist egress via iptables**: hanya IP host in-scope yang `ACCEPT`, sisanya `DROP`. Host lain, range internal, internet umum → diblokir kernel.
+- **Scope ditulis manusia** (ditambahkan 23 Des 2026): host harus tercantum di `scope/<program>.json` buatan operator, lengkap dengan tanggal berakhir. Rentang (CIDR), wildcard, dan alamat lokal ditolak, juga bila sebuah nama ternyata menunjuk ke alamat lokal. Sebelumnya scope hanya mengandalkan argumen yang diketik agen. Contoh isi: `{"host": ["api.contoh.com"], "berlaku_sampai": "2027-01-31"}`. Tes: `python -m unittest discover -s tests`.
+- **Gagal tertutup saat setup** (23 Des 2026): bila aturan allowlist, `DROP`, atau pembatas laju gagal dipasang, run dihentikan.
 - **Fail-closed self-test**: sebelum skrip agen jalan, sebuah *canary* (IP non-allowlist) diuji — kalau ternyata terjangkau, run **dibatalkan** (rc 91). Keamanan default-nya "tertutup".
 - **Resolusi nama tanpa DNS (anti-exfil)**: nama host in-scope di-resolve saat setup lalu ditulis ke `/etc/hosts` di dalam namespace, sehingga agen bisa menjangkau host nyata **tanpa resolver DNS sama sekali** — menutup jalur eksfiltrasi lewat DNS.
 - **Rate-limit** (hashlimit per target), **batas waktu**, **batas output**, dan dijalankan sebagai **user tak-berhak**.
